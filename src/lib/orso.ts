@@ -63,16 +63,21 @@ export function useMe() {
       const [{ data: assignment }, { data: family }, { data: setting }] = await Promise.all([
         supabase
           .from("board_assignments")
-          .select("board_roles(code, title)")
+          .select("board_roles!inner(code, title, position)")
           .eq("member_id", member.id)
           .eq("active", true)
+          .order("position", { referencedTable: "board_roles", ascending: true })
+          .limit(1)
           .maybeSingle(),
         member.sub_family_id
           ? supabase.from("sub_families").select("name").eq("id", member.sub_family_id).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase.from("app_settings").select("value").eq("key", "president_unavailable").maybeSingle(),
       ]);
-      const role = assignment?.board_roles as { code: string; title: string } | null | undefined;
+      const roleRaw = assignment?.board_roles;
+      const role = Array.isArray(roleRaw)
+        ? (roleRaw[0] as { code: string; title: string } | undefined)
+        : (roleRaw as { code: string; title: string } | null | undefined);
       return {
         memberId: member.id,
         userId: auth.user.id,

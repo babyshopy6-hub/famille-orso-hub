@@ -266,18 +266,24 @@ export type Database = {
           event_id: string
           id: string
           member_id: string
+          response: string
+          updated_at: string
         }
         Insert: {
           created_at?: string
           event_id: string
           id?: string
           member_id: string
+          response?: string
+          updated_at?: string
         }
         Update: {
           created_at?: string
           event_id?: string
           id?: string
           member_id?: string
+          response?: string
+          updated_at?: string
         }
         Relationships: [
           {

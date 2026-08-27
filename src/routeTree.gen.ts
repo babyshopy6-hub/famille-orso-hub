@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAccueilRouteImport } from './routes/_authenticated/accueil'
 import { Route as AuthenticatedAnnuaireRouteImport } from './routes/_authenticated/annuaire'
+import { Route as AuthenticatedBureauRouteImport } from './routes/_authenticated/bureau'
 import { Route as AuthenticatedCotisationsRouteImport } from './routes/_authenticated/cotisations'
 import { Route as AuthenticatedDiscussionsRouteImport } from './routes/_authenticated/discussions'
 import { Route as AuthenticatedEvenementsRouteImport } from './routes/_authenticated/evenements'
@@ -54,6 +55,11 @@ const AuthenticatedAnnuaireRoute = AuthenticatedAnnuaireRouteImport.update({
   path: '/annuaire',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBureauRoute = AuthenticatedBureauRouteImport.update({
+  id: '/bureau',
+  path: '/bureau',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCotisationsRoute =
   AuthenticatedCotisationsRouteImport.update({
     id: '/cotisations',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/accueil': typeof AuthenticatedAccueilRoute
   '/annuaire': typeof AuthenticatedAnnuaireRoute
+  '/bureau': typeof AuthenticatedBureauRoute
   '/cotisations': typeof AuthenticatedCotisationsRoute
   '/discussions': typeof AuthenticatedDiscussionsRoute
   '/evenements': typeof AuthenticatedEvenementsRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/accueil': typeof AuthenticatedAccueilRoute
   '/annuaire': typeof AuthenticatedAnnuaireRoute
+  '/bureau': typeof AuthenticatedBureauRoute
   '/cotisations': typeof AuthenticatedCotisationsRoute
   '/discussions': typeof AuthenticatedDiscussionsRoute
   '/evenements': typeof AuthenticatedEvenementsRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/accueil': typeof AuthenticatedAccueilRoute
   '/_authenticated/annuaire': typeof AuthenticatedAnnuaireRoute
+  '/_authenticated/bureau': typeof AuthenticatedBureauRoute
   '/_authenticated/cotisations': typeof AuthenticatedCotisationsRoute
   '/_authenticated/discussions': typeof AuthenticatedDiscussionsRoute
   '/_authenticated/evenements': typeof AuthenticatedEvenementsRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/accueil'
     | '/annuaire'
+    | '/bureau'
     | '/cotisations'
     | '/discussions'
     | '/evenements'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/accueil'
     | '/annuaire'
+    | '/bureau'
     | '/cotisations'
     | '/discussions'
     | '/evenements'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/accueil'
     | '/_authenticated/annuaire'
+    | '/_authenticated/bureau'
     | '/_authenticated/cotisations'
     | '/_authenticated/discussions'
     | '/_authenticated/evenements'
@@ -203,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnnuaireRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/bureau': {
+      id: '/_authenticated/bureau'
+      path: '/bureau'
+      fullPath: '/bureau'
+      preLoaderRoute: typeof AuthenticatedBureauRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cotisations': {
       id: '/_authenticated/cotisations'
       path: '/cotisations'
@@ -230,6 +249,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccueilRoute: typeof AuthenticatedAccueilRoute
   AuthenticatedAnnuaireRoute: typeof AuthenticatedAnnuaireRoute
+  AuthenticatedBureauRoute: typeof AuthenticatedBureauRoute
   AuthenticatedCotisationsRoute: typeof AuthenticatedCotisationsRoute
   AuthenticatedDiscussionsRoute: typeof AuthenticatedDiscussionsRoute
   AuthenticatedEvenementsRoute: typeof AuthenticatedEvenementsRoute
@@ -238,6 +258,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccueilRoute: AuthenticatedAccueilRoute,
   AuthenticatedAnnuaireRoute: AuthenticatedAnnuaireRoute,
+  AuthenticatedBureauRoute: AuthenticatedBureauRoute,
   AuthenticatedCotisationsRoute: AuthenticatedCotisationsRoute,
   AuthenticatedDiscussionsRoute: AuthenticatedDiscussionsRoute,
   AuthenticatedEvenementsRoute: AuthenticatedEvenementsRoute,

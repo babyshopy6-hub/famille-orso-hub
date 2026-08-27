@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarHeart,
+  ChevronLeft,
   Coins,
   Home,
   LogOut,
@@ -9,15 +10,16 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/orso";
 import { AvatarUploader } from "@/components/AvatarUploader";
+import { MemberAvatar } from "@/components/MemberAvatar";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/accueil", label: "Accueil", icon: Home },
+  { to: "/accueil", label: "Tableau de bord", icon: Home },
   { to: "/discussions", label: "Discussions", icon: MessagesSquare },
   { to: "/annuaire", label: "Membres", icon: Users },
   { to: "/cotisations", label: "Cotisations", icon: Coins },
@@ -29,6 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [collapsed, setCollapsed] = useState(false);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -37,81 +40,111 @@ export function AppShell({ children }: { children: ReactNode }) {
     navigate({ to: "/auth", replace: true });
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto flex w-full max-w-7xl gap-6 px-4 py-6 lg:px-8">
-        <aside className="sticky top-6 hidden h-[calc(100vh-3rem)] w-64 shrink-0 flex-col rounded-3xl bg-sidebar p-5 shadow-soft lg:flex">
-          <Link to="/accueil" className="mb-8 block">
-            <span className="font-display text-2xl font-semibold text-primary">Famille Orso</span>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              L'espace privé de la famille
-            </span>
-          </Link>
+  const items = [
+    ...NAV,
+    ...(me?.roleCode ? [{ to: "/bureau", label: "Bureau", icon: ShieldCheck } as const] : []),
+  ];
 
-          <nav className="flex flex-1 flex-col gap-1">
-            {NAV.map(({ to, label, icon: Icon }) => (
+  return (
+    <div className="min-h-screen bg-muted">
+      {/* Barre supérieure */}
+      <header className="fixed inset-x-0 top-0 z-50 flex h-12 items-center gap-3 bg-sidebar px-3 text-sidebar-foreground">
+        <Link to="/accueil" className="flex min-w-0 items-center gap-2">
+          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-sidebar-primary font-display text-sm font-bold text-sidebar-primary-foreground">
+            O
+          </span>
+          <span className="truncate font-display text-sm font-semibold">Famille Orso</span>
+        </Link>
+        <div className="ml-auto flex min-w-0 items-center gap-2">
+          <span className="hidden truncate text-xs sm:block">
+            Bonjour, {me?.firstName} {me?.lastName}
+          </span>
+          <MemberAvatar
+            path={me?.avatarUrl}
+            firstName={me?.firstName}
+            lastName={me?.lastName}
+            className="size-7"
+          />
+          <button
+            onClick={signOut}
+            className="rounded-md p-1.5 text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent"
+            aria-label="Se déconnecter"
+          >
+            <LogOut className="size-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Menu latéral */}
+      <aside
+        className={cn(
+          "fixed bottom-0 left-0 top-12 z-40 hidden flex-col bg-sidebar text-sidebar-foreground transition-[width] lg:flex",
+          collapsed ? "w-16" : "w-56",
+        )}
+      >
+        <nav className="flex flex-1 flex-col overflow-y-auto py-1">
+          {items.map(({ to, label, icon: Icon }) => {
+            const active = pathname === to || pathname.startsWith(`${to}/`);
+            return (
               <Link
                 key={to}
                 to={to}
+                title={label}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-semibold text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
-                  pathname === to && "bg-sidebar-accent text-sidebar-primary",
+                  "flex items-center gap-3 border-l-4 border-transparent px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-sidebar-accent",
+                  active && "border-sidebar-primary bg-sidebar-accent text-sidebar-primary",
                 )}
               >
-                <Icon className="size-4.5" strokeWidth={2} />
-                {label}
+                <Icon className="size-5 shrink-0" strokeWidth={2} />
+                {!collapsed && <span className="truncate">{label}</span>}
               </Link>
-            ))}
+            );
+          })}
 
-            {me?.roleCode ? (
-              <Link
-                to="/bureau"
-                className={cn(
-                  "mt-3 flex items-center gap-3 rounded-2xl border border-board/30 bg-board-surface px-4 py-2.5 text-sm font-semibold text-board transition-colors hover:bg-board/10",
-                  pathname.startsWith("/bureau") && "bg-board/15",
-                )}
-              >
-                <ShieldCheck className="size-4.5" />
-                Bureau
-              </Link>
-            ) : null}
-          </nav>
+          {!collapsed && me ? (
+            <div className="mt-4 border-t border-sidebar-border px-3 py-4">
+              <AvatarUploader
+                memberId={me.memberId}
+                userId={me.userId}
+                path={me.avatarUrl}
+                firstName={me.firstName}
+                lastName={me.lastName}
+              />
+              <p className="mt-2 truncate text-sm font-semibold">
+                {me.firstName} {me.lastName}
+              </p>
+              <p className="truncate text-xs text-sidebar-foreground/70">
+                {me.subFamilyName ?? "Sous-famille non définie"}
+              </p>
+              {me.roleTitle ? (
+                <p className="mt-1 truncate text-xs font-semibold text-sidebar-primary">
+                  {me.roleTitle}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </nav>
 
-          <div className="mt-4 rounded-2xl bg-card p-4 shadow-soft">
-            {me ? (
-              <div className="mb-3">
-                <AvatarUploader
-                  memberId={me.memberId}
-                  userId={me.userId}
-                  path={me.avatarUrl}
-                  firstName={me.firstName}
-                  lastName={me.lastName}
-                />
-              </div>
-            ) : null}
-            <p className="font-display text-base font-semibold">
-              {me?.firstName} {me?.lastName}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {me?.subFamilyName ?? "Sous-famille non définie"}
-            </p>
-            {me?.roleTitle ? (
-              <p className="mt-1 text-xs font-semibold text-board">{me.roleTitle}</p>
-            ) : null}
-            <button
-              onClick={signOut}
-              className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-primary"
-            >
-              <LogOut className="size-3.5" /> Se déconnecter
-            </button>
-          </div>
-        </aside>
+        <button
+          onClick={() => setCollapsed((v) => !v)}
+          className="flex items-center gap-3 border-t border-sidebar-border px-3 py-3 text-xs font-semibold text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent"
+        >
+          <ChevronLeft className={cn("size-4 transition-transform", collapsed && "rotate-180")} />
+          {!collapsed && "Réduire le menu"}
+        </button>
+      </aside>
 
-        <main className="min-w-0 flex-1 pb-24 lg:pb-0">{children}</main>
-      </div>
+      <main
+        className={cn(
+          "min-w-0 pt-12 transition-[padding] lg:pl-56",
+          collapsed && "lg:pl-16",
+        )}
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 lg:px-8 lg:pb-10">{children}</div>
+      </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-sidebar px-2 py-2 lg:hidden">
-        {NAV.map(({ to, label, icon: Icon }) => (
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-sidebar-border bg-sidebar px-2 py-2 lg:hidden">
+        {items.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
@@ -124,19 +157,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             {label}
           </Link>
         ))}
-        {me?.roleCode ? (
-          <Link
-            to="/bureau"
-            className="flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[0.68rem] font-semibold text-board"
-          >
-            <ShieldCheck className="size-5" />
-            Bureau
-          </Link>
-        ) : null}
       </nav>
     </div>
   );
 }
+
 
 export function PageHeader({
   title,

@@ -24,7 +24,7 @@ type NavItem = {
   to: string;
   label: string;
   icon: typeof Home;
-  children?: {
+  children?: readonly {
     to: string;
     label: string;
     search: { section: "organigramme" | "discussions" | "archive" };

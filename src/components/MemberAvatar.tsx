@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 export function useAvatarUrl(path: string | null | undefined) {
@@ -33,11 +32,24 @@ export function MemberAvatar({
 }) {
   const { data: url } = useAvatarUrl(path);
   return (
-    <Avatar className={cn("size-11 border border-border", className)}>
-      {url ? <AvatarImage src={url} alt={`${firstName ?? ""} ${lastName ?? ""}`.trim()} /> : null}
-      <AvatarFallback className="bg-accent/40 font-display text-sm font-semibold text-accent-foreground">
-        {initials(firstName, lastName)}
-      </AvatarFallback>
-    </Avatar>
+    <span
+      className={cn(
+        "relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-accent/40",
+        className,
+      )}
+    >
+      {url ? (
+        <img
+          src={url}
+          alt={`${firstName ?? ""} ${lastName ?? ""}`.trim() || "Photo de profil"}
+          className="size-full object-cover"
+          loading="lazy"
+        />
+      ) : (
+        <span className="font-display text-sm font-semibold text-accent-foreground">
+          {initials(firstName, lastName)}
+        </span>
+      )}
+    </span>
   );
 }

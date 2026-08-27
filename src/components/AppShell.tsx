@@ -199,8 +199,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {/* Contenu du menu, partagé bureau / mobile */}
-      {(() => null)()}
+
+
 
       {/* Menu latéral (desktop) */}
       <aside

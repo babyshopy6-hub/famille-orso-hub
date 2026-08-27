@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/orso";
+import { AvatarUploader } from "@/components/AvatarUploader";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -77,6 +78,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="mt-4 rounded-2xl bg-card p-4 shadow-soft">
+            {me ? (
+              <div className="mb-3">
+                <AvatarUploader
+                  memberId={me.memberId}
+                  userId={me.userId}
+                  path={me.avatarUrl}
+                  firstName={me.firstName}
+                  lastName={me.lastName}
+                />
+              </div>
+            ) : null}
             <p className="font-display text-base font-semibold">
               {me?.firstName} {me?.lastName}
             </p>

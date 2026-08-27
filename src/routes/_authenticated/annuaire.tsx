@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { age, useMe } from "@/lib/orso";
 import { PageHeader } from "@/components/AppShell";
 import { InviteMemberDialog } from "@/components/InviteMemberDialog";
+import { MemberAvatar } from "@/components/MemberAvatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -46,7 +47,7 @@ function Annuaire() {
       const [members, families, assignments] = await Promise.all([
         supabase
           .from("members")
-          .select("id, first_name, last_name, email, phone, birth_date, is_sub_family_head, status, sub_family_id")
+          .select("id, first_name, last_name, email, phone, birth_date, is_sub_family_head, status, sub_family_id, avatar_url")
           .order("last_name"),
         supabase.from("sub_families").select("id, name").order("name"),
         supabase
@@ -163,13 +164,20 @@ function Annuaire() {
                   return (
                     <article key={m.id} className="card-soft p-5">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="flex items-start gap-3">
+                          <MemberAvatar
+                            path={m.avatar_url}
+                            firstName={m.first_name}
+                            lastName={m.last_name}
+                          />
+                          <div>
                           <p className="font-display text-lg">
                             {m.first_name} {m.last_name}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {a !== null ? `${a} ans · ${a >= 18 ? "Adulte" : "Enfant"}` : "Âge non renseigné"}
                           </p>
+                          </div>
                         </div>
                         {m.status === "invited" ? (
                           <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">

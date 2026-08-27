@@ -142,7 +142,7 @@ function Evenements() {
       <section className="mb-10">
         <h2 className="mb-3 font-display text-xl">À venir</h2>
         {upcoming.length ? (
-          <div className="space-y-4">
+          <div className="grid gap-6 lg:grid-cols-2">
             {upcoming.map((event) => (
               <EventCard
                 key={event.id}

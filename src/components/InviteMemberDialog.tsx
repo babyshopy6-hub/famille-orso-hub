@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { UserPlus, Copy } from "lucide-react";
 
@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export function InviteMemberDialog() {
+export function InviteMemberDialog({ trigger }: { trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<string | null>(null);
@@ -58,9 +58,11 @@ export function InviteMemberDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button className="rounded-full">
-          <UserPlus className="mr-1 size-4" /> Inviter un membre
-        </Button>
+        {trigger ?? (
+          <Button className="rounded-full">
+            <UserPlus className="mr-1 size-4" /> Inviter un membre
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

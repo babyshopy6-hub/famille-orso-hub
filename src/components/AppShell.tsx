@@ -258,20 +258,30 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 overflow-x-auto border-t border-sidebar-border bg-sidebar px-2 py-1.5 lg:hidden">
-        {items.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={label}
-            to={to}
-            className={cn(
-              "flex min-w-[4.25rem] flex-1 shrink-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-[0.62rem] font-semibold text-sidebar-foreground",
-              isActive(to) && "bg-sidebar-active text-sidebar-active-foreground",
-            )}
-          >
-            <Icon className="size-5 shrink-0" strokeWidth={1.75} />
-            <span className="max-w-full truncate">{label}</span>
-          </Link>
-        ))}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border bg-card lg:hidden">
+        {items
+          .filter(({ to }) => ["/accueil", "/bureau", "/annuaire", "/cotisations", "/discussions"].includes(to))
+          .map(({ to, label, icon: Icon }) => {
+            const active = isActive(to);
+            return (
+              <Link
+                key={label}
+                to={to}
+                className={cn(
+                  "flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[0.65rem]",
+                  active ? "font-bold text-forest" : "font-medium text-muted-foreground",
+                )}
+              >
+                <Icon
+                  className="size-6 shrink-0"
+                  strokeWidth={active ? 2.25 : 1.75}
+                  fill={active ? "currentColor" : "none"}
+                  fillOpacity={active ? 0.15 : 0}
+                />
+                <span className="max-w-full truncate">{label}</span>
+              </Link>
+            );
+          })}
       </nav>
 
     </div>

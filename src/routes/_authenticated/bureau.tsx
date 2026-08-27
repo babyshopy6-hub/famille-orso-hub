@@ -40,13 +40,14 @@ export const Route = createFileRoute("/_authenticated/bureau")({
       { property: "og:description", content: "Discussions internes et archive du Bureau." },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>) => ({
-    section: (["organigramme", "discussions", "archive"] as const).includes(
-      search["section"] as never,
-    )
-      ? (search["section"] as "organigramme" | "discussions" | "archive")
-      : ("organigramme" as const),
-  }),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { section?: "organigramme" | "discussions" | "archive" } => {
+    const value = search["section"];
+    return value === "discussions" || value === "archive" || value === "organigramme"
+      ? { section: value }
+      : {};
+  },
   component: Bureau,
 });
 
@@ -65,7 +66,7 @@ const DOC_TYPES = [
 
 function Bureau() {
   const { data: me, isLoading } = useMe();
-  const { section } = Route.useSearch();
+  const section = Route.useSearch().section ?? "organigramme";
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
 

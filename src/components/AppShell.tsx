@@ -24,14 +24,18 @@ type NavItem = {
   to: string;
   label: string;
   icon: typeof Home;
-  children?: { to: string; label: string; search: { section: string } }[];
+  children?: {
+    to: string;
+    label: string;
+    search: { section: "organigramme" | "discussions" | "archive" };
+  }[];
 };
 
 const BOARD_CHILDREN = [
   { to: "/bureau", label: "Organigramme", search: { section: "organigramme" } },
   { to: "/bureau", label: "Discussions internes", search: { section: "discussions" } },
   { to: "/bureau", label: "Archive", search: { section: "archive" } },
-];
+] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { data: me } = useMe();

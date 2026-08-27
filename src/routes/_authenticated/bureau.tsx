@@ -196,7 +196,7 @@ function Archive({ roleCode }: { roleCode: string }) {
 
   const { data: documents } = useQuery({
     queryKey: ["documents"],
-    queryFn: () => listDocuments(),
+    queryFn: () => listDocuments() as Promise<ArchiveDocument[]>,
   });
 
   async function upload(e: React.FormEvent) {

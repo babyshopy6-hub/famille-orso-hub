@@ -186,6 +186,16 @@ function BoardDiscussions({ memberId }: { memberId: string }) {
   );
 }
 
+type ArchiveDocument = {
+  id: string;
+  name: string;
+  doc_type: string;
+  created_at: string;
+  author_name: string;
+  deletion_requested_by: string | null;
+  deletion_requested_name: string | null;
+};
+
 function Archive({ roleCode }: { roleCode: string }) {
   const queryClient = useQueryClient();
   const canDelete = roleCode === "president" || roleCode === "auditor";

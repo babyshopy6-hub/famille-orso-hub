@@ -27,9 +27,9 @@ export function MemberAvatar({
   className,
 }: {
   path: string | null | undefined;
-  firstName?: string | null;
-  lastName?: string | null;
-  className?: string;
+  firstName?: string | null | undefined;
+  lastName?: string | null | undefined;
+  className?: string | undefined;
 }) {
   const { data: url } = useAvatarUrl(path);
   return (

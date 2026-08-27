@@ -4,6 +4,8 @@ import {
   AlertCircle,
   CalendarHeart,
   Coins,
+  FolderArchive,
+  Home,
   MessagesSquare,
   ShieldCheck,
   Users,

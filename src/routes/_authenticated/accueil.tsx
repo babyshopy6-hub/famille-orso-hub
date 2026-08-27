@@ -111,23 +111,24 @@ function Accueil() {
         action={me?.isHead ? <InviteMemberDialog /> : undefined}
       />
 
-      <section className="mb-8 grid gap-4 sm:grid-cols-3">
+      <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {[
           { label: "Membres", value: stats?.members ?? 0, icon: Users },
           { label: "Sous-familles", value: stats?.families ?? 0, icon: Home },
           { label: "Documents archivés", value: stats?.documents ?? 0, icon: FolderArchive },
         ].map(({ label, value, icon: Icon }) => (
-          <article key={label} className="card-soft flex items-center gap-4 p-5">
-            <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <article key={label} className="card-soft flex items-center gap-3 p-4 sm:gap-4 sm:p-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary sm:size-11">
               <Icon className="size-5" strokeWidth={1.75} />
             </span>
-            <div>
-              <p className="font-display text-2xl leading-none">{value}</p>
-              <p className="text-xs text-muted-foreground">{label}</p>
+            <div className="min-w-0">
+              <p className="font-display text-xl leading-none sm:text-2xl">{value}</p>
+              <p className="truncate text-xs text-muted-foreground">{label}</p>
             </div>
           </article>
         ))}
       </section>
+
 
       {data?.unpaid?.length ? (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning/15 p-4">

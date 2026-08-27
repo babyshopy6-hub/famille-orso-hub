@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CalendarDays, CheckCircle2, Clock, MapPin, Sparkles, Users } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate, isUpcoming, useMe } from "@/lib/orso";
@@ -11,6 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -40,6 +48,35 @@ const RSVP_LABEL: Record<string, string> = {
   no: "Absent",
   maybe: "Peut-être",
 };
+
+const COVERS = [
+  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=70",
+  "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=70",
+  "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=70",
+  "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=70",
+  "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1200&q=70",
+  "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=70",
+];
+
+function coverFor(id: string) {
+  let sum = 0;
+  for (const ch of id) sum += ch.charCodeAt(0);
+  return COVERS[sum % COVERS.length];
+}
+
+function longDate(value: string) {
+  return new Date(value).toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function hourOf(value: string) {
+  return new Date(value).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+}
+
 
 function Evenements() {
   const { data: me } = useMe();
@@ -105,7 +142,7 @@ function Evenements() {
       <section className="mb-10">
         <h2 className="mb-3 font-display text-xl">À venir</h2>
         {upcoming.length ? (
-          <div className="space-y-4">
+          <div className="grid gap-6 lg:grid-cols-2">
             {upcoming.map((event) => (
               <EventCard
                 key={event.id}
@@ -176,59 +213,108 @@ function EventCard({
   };
 
   return (
-    <article className={`card-soft p-6 ${event.cancelled ? "opacity-60" : ""}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="font-display text-xl">{event.title}</h3>
-          <p className="text-sm text-muted-foreground">
-            {formatDate(event.starts_at, true)}
-            {event.location ? ` · ${event.location}` : ""}
+    <article
+      className={`card-soft flex flex-col overflow-hidden p-0 ${event.cancelled ? "opacity-70" : ""}`}
+    >
+      <div className="relative h-48 w-full overflow-hidden">
+        <img
+          src={coverFor(event.id)}
+          alt={`Illustration de l'événement ${event.title}`}
+          loading="lazy"
+          className="size-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/25 to-foreground/10" />
+        <span
+          className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold backdrop-blur ${
+            event.cancelled
+              ? "bg-destructive/85 text-destructive-foreground"
+              : "bg-foreground/55 text-background"
+          }`}
+        >
+          <Sparkles className="size-4" />
+          {event.cancelled ? "Annulé" : "À venir"}
+        </span>
+        <div className="absolute inset-x-0 bottom-0 p-4">
+          <p className="text-sm font-semibold text-warning">{longDate(event.starts_at)}</p>
+          <h3 className="truncate font-display text-2xl text-background">{event.title}</h3>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-4 p-6">
+        {event.description ? (
+          <p className="line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+            {event.description}
+          </p>
+        ) : null}
+
+        <div className="space-y-2 border-t border-border pt-4 text-sm">
+          <p className="flex items-center gap-2 font-semibold">
+            <MapPin className="size-4 text-primary" />
+            {event.location ?? "Lieu à préciser"}
+          </p>
+          <p className="flex items-center gap-2 text-muted-foreground">
+            <Clock className="size-4 text-primary" />
+            {hourOf(event.starts_at)}
+          </p>
+          <p className="flex items-center gap-2 font-semibold text-accent-foreground">
+            <Users className="size-4" />
+            {counts.yes} participant(s) confirmé(s)
           </p>
         </div>
-        {event.cancelled ? (
-          <span className="rounded-full bg-destructive/15 px-3 py-1 text-xs font-semibold text-destructive">
-            Annulé
-          </span>
-        ) : onCancel ? (
-          <Button variant="ghost" className="rounded-full" onClick={() => onCancel(event.id)}>
-            Annuler
-          </Button>
+
+        {rsvps.some((r) => r.response === "yes") ? (
+          <p className="text-xs text-muted-foreground">
+            {rsvps
+              .filter((r) => r.response === "yes")
+              .map((r) => names.get(r.member_id) ?? "Membre")
+              .join(", ")}
+          </p>
         ) : null}
       </div>
 
-      {event.description ? (
-        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{event.description}</p>
-      ) : null}
-
       {!event.cancelled ? (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {(["yes", "maybe", "no"] as const).map((value) => (
-            <Button
-              key={value}
-              variant={myResponse === value ? "default" : "outline"}
-              className="rounded-full"
-              onClick={() => onRespond(event.id, value)}
-            >
-              {RSVP_LABEL[value]}
-            </Button>
-          ))}
+        <div className="flex items-center gap-3 border-t border-border bg-muted/60 p-4">
+          <Button
+            variant={myResponse === "yes" ? "default" : "outline"}
+            className="flex-1 rounded-xl bg-background"
+            onClick={() => onRespond(event.id, "yes")}
+          >
+            <CheckCircle2 className="size-4" />
+            {myResponse === "yes" ? "Je viens (Inscrit)" : "Je viens"}
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="rounded-xl bg-background">
+                Options
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onRespond(event.id, "maybe")}>
+                <CalendarDays className="size-4" />
+                {RSVP_LABEL["maybe"]}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onRespond(event.id, "no")}>
+                {RSVP_LABEL["no"]}
+              </DropdownMenuItem>
+              {onCancel ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => onCancel(event.id)}
+                  >
+                    Annuler l'événement
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-      ) : null}
-
-      <p className="mt-4 text-xs text-muted-foreground">
-        {counts.yes} présent(s) · {counts.maybe} peut-être · {counts.no} absent(s)
-      </p>
-      {rsvps.length ? (
-        <p className="mt-1 text-xs text-muted-foreground">
-          {rsvps
-            .filter((r) => r.response === "yes")
-            .map((r) => names.get(r.member_id) ?? "Membre")
-            .join(", ")}
-        </p>
       ) : null}
     </article>
   );
 }
+
 
 function CreateEventDialog() {
   const queryClient = useQueryClient();

@@ -88,6 +88,54 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
 
+  const navLinks = (mini: boolean) =>
+    items.map(({ to, label, icon: Icon, children: subItems }) => {
+      const active = isActive(to);
+      return (
+        <div key={label}>
+          <Link
+            to={to}
+            title={label}
+            onClick={() => setMobileOpen(false)}
+            className={cn(
+              "relative flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              active &&
+                "bg-sidebar-active font-semibold text-sidebar-active-foreground hover:bg-sidebar-active hover:text-sidebar-active-foreground",
+            )}
+          >
+            <Icon className="size-5 shrink-0" strokeWidth={1.75} />
+            {!mini && <span className="truncate">{label}</span>}
+            {active && !mini ? (
+              <ChevronRight className="ml-auto size-4 shrink-0" strokeWidth={2} />
+            ) : null}
+          </Link>
+
+          {subItems && active && !mini ? (
+            <div className="bg-sidebar-accent/60 py-1">
+              {subItems.map((sub) => {
+                const subActive = (search?.section ?? "organigramme") === sub.search.section;
+                return (
+                  <Link
+                    key={sub.label}
+                    to={sub.to}
+                    search={sub.search}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "block py-1.5 pl-11 pr-3 text-[0.8rem] text-sidebar-foreground/75 transition-colors hover:text-sidebar-active-foreground",
+                      subActive && "font-semibold text-sidebar-active-foreground",
+                    )}
+                  >
+                    {sub.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      );
+    });
+
+
   return (
     <div className="min-h-screen bg-muted">
       {/* Barre supérieure */}

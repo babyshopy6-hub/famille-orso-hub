@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +19,6 @@ import { MessageComposer, MessageFeed } from "@/components/MessageFeed";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -41,8 +40,21 @@ export const Route = createFileRoute("/_authenticated/bureau")({
       { property: "og:description", content: "Discussions internes et archive du Bureau." },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>) => ({
+    section: (["organigramme", "discussions", "archive"] as const).includes(
+      search["section"] as never,
+    )
+      ? (search["section"] as "organigramme" | "discussions" | "archive")
+      : ("organigramme" as const),
+  }),
   component: Bureau,
 });
+
+const SECTIONS = [
+  { value: "organigramme", label: "Organigramme" },
+  { value: "discussions", label: "Discussions internes" },
+  { value: "archive", label: "Archive" },
+] as const;
 
 const DOC_TYPES = [
   { value: "minutes", label: "Procès-verbal" },
@@ -53,6 +65,7 @@ const DOC_TYPES = [
 
 function Bureau() {
   const { data: me, isLoading } = useMe();
+  const { section } = Route.useSearch();
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
 
@@ -75,18 +88,64 @@ function Bureau() {
         subtitle={`${me.roleTitle} · discussions internes et archive`}
         {...(me.roleCode === "president" ? { action: <PresidentAvailability /> } : {})}
       />
-      <Tabs defaultValue="discussions">
-        <TabsList className="mb-6">
-          <TabsTrigger value="discussions">Discussions internes</TabsTrigger>
-          <TabsTrigger value="archive">Archive</TabsTrigger>
-        </TabsList>
-        <TabsContent value="discussions">
-          <BoardDiscussions memberId={me.memberId} />
-        </TabsContent>
-        <TabsContent value="archive">
-          <Archive roleCode={me.roleCode} />
-        </TabsContent>
-      </Tabs>
+      <div className="mb-6 flex flex-wrap gap-2">
+        {SECTIONS.map((s) => (
+          <Link
+            key={s.value}
+            to="/bureau"
+            search={{ section: s.value }}
+            className={
+              section === s.value
+                ? "rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground"
+                : "rounded-full border border-border bg-card px-4 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            }
+          >
+            {s.label}
+          </Link>
+        ))}
+      </div>
+
+      {section === "organigramme" ? <Organigramme /> : null}
+      {section === "discussions" ? <BoardDiscussions memberId={me.memberId} /> : null}
+      {section === "archive" ? <Archive roleCode={me.roleCode} /> : null}
+    </div>
+  );
+}
+
+function Organigramme() {
+  const { data: roles } = useQuery({
+    queryKey: ["organigramme"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("board_roles")
+        .select("id, code, title, board_assignments(active, members(first_name, last_name))")
+        .order("title");
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {(roles ?? []).map((role) => {
+        const holder = (role.board_assignments ?? []).find((a) => a.active)?.members as
+          | { first_name: string; last_name: string }
+          | null
+          | undefined;
+        return (
+          <article key={role.id} className="card-soft p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              {role.title}
+            </p>
+            <p className="mt-2 font-display text-lg">
+              {holder ? `${holder.first_name} ${holder.last_name}` : "Poste vacant"}
+            </p>
+          </article>
+        );
+      })}
+      {!roles?.length ? (
+        <p className="text-sm text-muted-foreground">Aucun poste défini pour le moment.</p>
+      ) : null}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import {
   AlertCircle,
   CalendarHeart,
   Coins,
+  FolderArchive,
+  Home,
   MessagesSquare,
   ShieldCheck,
   Users,
@@ -44,6 +46,23 @@ const QUICK = [
 
 function Accueil() {
   const { data: me } = useMe();
+
+  const { data: stats } = useQuery({
+    queryKey: ["dashboard-stats"],
+    enabled: Boolean(me),
+    queryFn: async () => {
+      const [members, families, documents] = await Promise.all([
+        supabase.from("members").select("id", { count: "exact", head: true }),
+        supabase.from("sub_families").select("id", { count: "exact", head: true }),
+        supabase.from("documents").select("id", { count: "exact", head: true }),
+      ]);
+      return {
+        members: members.count ?? 0,
+        families: families.count ?? 0,
+        documents: documents.count ?? 0,
+      };
+    },
+  });
 
   const { data } = useQuery({
     queryKey: ["dashboard", me?.subFamilyId],
@@ -91,6 +110,24 @@ function Accueil() {
         }
         action={me?.isHead ? <InviteMemberDialog /> : undefined}
       />
+
+      <section className="mb-8 grid gap-4 sm:grid-cols-3">
+        {[
+          { label: "Membres", value: stats?.members ?? 0, icon: Users },
+          { label: "Sous-familles", value: stats?.families ?? 0, icon: Home },
+          { label: "Documents archivés", value: stats?.documents ?? 0, icon: FolderArchive },
+        ].map(({ label, value, icon: Icon }) => (
+          <article key={label} className="card-soft flex items-center gap-4 p-5">
+            <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <Icon className="size-5" strokeWidth={1.75} />
+            </span>
+            <div>
+              <p className="font-display text-2xl leading-none">{value}</p>
+              <p className="text-xs text-muted-foreground">{label}</p>
+            </div>
+          </article>
+        ))}
+      </section>
 
       {data?.unpaid?.length ? (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning/15 p-4">

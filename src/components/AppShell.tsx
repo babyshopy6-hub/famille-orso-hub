@@ -115,7 +115,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="truncate text-xs font-semibold">
                 {me?.firstName} {me?.lastName}
               </p>
-              <p className="truncate text-[0.65rem] text-sidebar-foreground/70">
+              <p className={cn(
+                "truncate text-xs font-medium",
+                me?.roleTitle ? "text-sidebar-active" : "text-sidebar-foreground/70",
+              )}>
                 {me?.roleTitle ?? "Membre"}
               </p>
             </div>

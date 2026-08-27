@@ -55,6 +55,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-active: var(--sidebar-active);
   --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-forest: var(--forest);
+  --color-forest-foreground: var(--forest-foreground);
+  --color-forest-surface: var(--forest-surface);
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft: 0 1px 2px oklch(0.35 0.06 45 / 0.05), 0 8px 24px oklch(0.35 0.06 45 / 0.07);
@@ -99,8 +102,9 @@
   --sidebar-ring: oklch(0.74 0.13 60);
   --sidebar-active: oklch(0.52 0.15 255);
   --sidebar-active-foreground: oklch(0.985 0.01 255);
-
-
+  --forest: oklch(0.46 0.1 155);
+  --forest-foreground: oklch(0.985 0.01 155);
+  --forest-surface: oklch(0.94 0.03 155);
 }
 
 .dark {
@@ -140,6 +144,9 @@
   --sidebar-ring: oklch(0.68 0.12 45);
   --sidebar-active: oklch(0.55 0.15 255);
   --sidebar-active-foreground: oklch(0.985 0.01 255);
+  --forest: oklch(0.6 0.1 155);
+  --forest-foreground: oklch(0.15 0.03 155);
+  --forest-surface: oklch(0.3 0.05 155);
 }
 
 @layer base {

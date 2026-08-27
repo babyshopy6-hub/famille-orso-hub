@@ -139,8 +139,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-muted">
       {/* Barre supérieure */}
-      <header className="fixed inset-x-0 top-0 z-50 flex h-12 items-center gap-3 border-b border-sidebar-border bg-sidebar px-3 text-sidebar-foreground">
+      <header className="fixed inset-x-0 top-0 z-50 flex h-12 items-center gap-2 border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground sm:gap-3 sm:px-3">
+        <button
+          onClick={() => setMobileOpen(true)}
+          aria-label="Ouvrir le menu"
+          className="rounded-md p-1.5 text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent lg:hidden"
+        >
+          <Menu className="size-5" />
+        </button>
         <Link to="/accueil" className="flex min-w-0 items-center gap-2">
+
           <span className="grid size-7 shrink-0 place-items-center rounded-md bg-sidebar-primary font-display text-sm font-bold text-sidebar-primary-foreground">
             O
           </span>

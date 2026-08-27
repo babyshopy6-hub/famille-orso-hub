@@ -24,7 +24,7 @@ type NavItem = {
   to: string;
   label: string;
   icon: typeof Home;
-  children?: { to: string; label: string; search?: Record<string, string> }[];
+  children?: { to: string; label: string; search: { section: string } }[];
 };
 
 const BOARD_CHILDREN = [
@@ -159,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div className="bg-sidebar-accent/60 py-1">
                     {subItems.map((sub) => {
                       const subActive =
-                        (search?.section ?? "organigramme") === sub.search?.["section"];
+                        (search?.section ?? "organigramme") === sub.search.section;
                       return (
                         <Link
                           key={sub.label}

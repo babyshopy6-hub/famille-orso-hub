@@ -288,12 +288,13 @@ export function PageHeader({
   action?: ReactNode | undefined;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="font-display text-3xl text-foreground">{title}</h1>
+    <header className="mb-6 grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:flex sm:flex-wrap sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="font-display text-2xl text-foreground sm:text-3xl">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
       </div>
       {action}
     </header>
+
   );
 }

@@ -12,6 +12,7 @@ export type Me = {
   isHead: boolean;
   roleCode: string | null;
   roleTitle: string | null;
+  avatarUrl: string | null;
   presidentUnavailable: boolean;
 };
 
@@ -55,7 +56,7 @@ export function useMe() {
       if (!auth.user) return null;
       const { data: member } = await supabase
         .from("members")
-        .select("id, first_name, last_name, email, is_sub_family_head, sub_family_id")
+        .select("id, first_name, last_name, email, is_sub_family_head, sub_family_id, avatar_url")
         .eq("user_id", auth.user.id)
         .maybeSingle();
       if (!member) return null;
@@ -80,6 +81,7 @@ export function useMe() {
         email: member.email,
         subFamilyId: member.sub_family_id,
         subFamilyName: (family as { name: string } | null)?.name ?? null,
+        avatarUrl: member.avatar_url,
         isHead: member.is_sub_family_head,
         roleCode: role?.code ?? null,
         roleTitle: role?.title ?? null,

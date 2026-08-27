@@ -7,18 +7,21 @@ import {
   ChevronRight,
   Home,
   LogOut,
+  Menu,
   MessageSquare,
   Network,
   ShieldCheck,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/orso";
 import { MemberAvatar } from "@/components/MemberAvatar";
 import { cn } from "@/lib/utils";
+
 
 type NavItem = {
   to: string;

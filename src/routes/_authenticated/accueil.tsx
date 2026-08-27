@@ -45,6 +45,23 @@ const QUICK = [
 function Accueil() {
   const { data: me } = useMe();
 
+  const { data: stats } = useQuery({
+    queryKey: ["dashboard-stats"],
+    enabled: Boolean(me),
+    queryFn: async () => {
+      const [members, families, documents] = await Promise.all([
+        supabase.from("members").select("id", { count: "exact", head: true }),
+        supabase.from("sub_families").select("id", { count: "exact", head: true }),
+        supabase.from("documents").select("id", { count: "exact", head: true }),
+      ]);
+      return {
+        members: members.count ?? 0,
+        families: families.count ?? 0,
+        documents: documents.count ?? 0,
+      };
+    },
+  });
+
   const { data } = useQuery({
     queryKey: ["dashboard", me?.subFamilyId],
     enabled: Boolean(me),
